@@ -1,0 +1,21 @@
+property-doc-intelligence/
+├── backend/
+│   ├── app/
+│   │   ├── api/                 # FastAPI route modules
+│   │   ├── core/                # Settings, Supabase client, authentication
+│   │   ├── schemas/             # Request/response models
+│   │   ├── services/            # Extraction, classification, validation, audit
+│   │   └── main.py
+│   ├── tests/
+│   ├── Dockerfile
+│   └── requirements.txt
+├── frontend/
+│   ├── src/components/          # Reusable UI components (extension point)
+│   ├── src/lib/                 # Supabase and API clients
+│   ├── src/pages/               # Dashboard, document register, review queue
+│   ├── Dockerfile
+│   └── package.json
+├── supabase/migrations/         # Database schema, trigger, RLS and private bucket
+├── docs/                        # Workflow, API and deployment notes
+├── docker-compose.yml
+└── README.md
