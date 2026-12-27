@@ -42,3 +42,7 @@ class ReviewAssignment(BaseModel):
 
 class ReviewComment(BaseModel):
     comment: str = Field(min_length=1, max_length=4000)
+
+
+class DocumentRejection(BaseModel):
+    reason: str = Field(min_length=1, max_length=2000)

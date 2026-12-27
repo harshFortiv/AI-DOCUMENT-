@@ -205,7 +205,10 @@ export default function App() {
         </header>
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/documents" element={<Documents />} />
+          <Route
+            path="/documents"
+            element={<Documents canApprove={['admin', 'legal'].includes(role)} />}
+          />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/validation" element={<ValidationDashboard />} />
           <Route path="/deviations" element={<DeviationAnalysis />} />

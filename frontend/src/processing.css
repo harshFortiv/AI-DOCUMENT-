@@ -123,9 +123,330 @@
   text-align: left;
 }
 
+.document-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-icon {
+  color: #477e6b;
+  display: inline-flex;
+}
+
+.document-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.table-action {
+  border: 1px solid #dce5e1;
+  background: #fff;
+  color: #477e6b;
+  border-radius: 7px;
+  padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.table-action.danger-text {
+  color: #a54848;
+}
+
+.table-action.approve-text {
+  color: #2c7857;
+}
+
+.table-action.reject-text {
+  color: #a34c4c;
+}
+
+.approval-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.approval-badge.approved {
+  background: #e2f4eb;
+  color: #2c7857;
+}
+
+.approval-badge.rejected {
+  background: #fce8e8;
+  color: #a34c4c;
+}
+
+.badge.approval-pending_review {
+  background: #fff3df;
+  color: #9b6717;
+}
+
+.badge.approval-approved {
+  background: #e2f4eb;
+  color: #2c7857;
+}
+
+.badge.approval-rejected {
+  background: #fce8e8;
+  color: #a34c4c;
+}
+
+.document-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(16, 27, 45, .72);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.document-modal {
+  width: min(1100px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 18px 55px rgba(16, 27, 45, .25);
+}
+
+.document-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.document-modal-head h2 {
+  margin: 5px 0 0;
+  font: 700 18px Manrope;
+  overflow-wrap: anywhere;
+}
+
+.document-modal-actions {
+  display: flex;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.document-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.document-details-grid div {
+  border: 1px solid #e7ecef;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.document-details-grid small,
+.document-details-grid b {
+  display: block;
+}
+
+.document-details-grid small {
+  color: #8793a3;
+  font-size: 9px;
+  margin-bottom: 4px;
+}
+
+.document-details-grid b {
+  font-size: 11px;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.document-processing-error {
+  padding: 10px;
+  background: #fce8e8;
+  color: #a34c4c;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.document-render-area {
+  min-height: 420px;
+  border: 1px solid #e7ecef;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f7f9fb;
+}
+
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  background: #eef2f0;
+  flex-wrap: wrap;
+}
+
+.pdf-toolbar span {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pdf-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: #cbd5d1;
+}
+
+.pdf-frame {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  min-height: 500px;
+  border: 0;
+}
+
+.docx-preview,
+.text-preview,
+.pptx-preview,
+.xlsx-preview {
+  padding: 22px;
+  background: #fff;
+  min-height: 420px;
+}
+
+.docx-preview h1,
+.docx-preview h2,
+.docx-preview h3,
+.docx-preview h4,
+.docx-preview h5,
+.docx-preview h6 {
+  color: #26364a;
+}
+
+.docx-preview p,
+.text-preview {
+  color: #344358;
+  line-height: 1.65;
+}
+
+.text-preview {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.65 monospace;
+}
+
+.preview-table-wrap {
+  overflow: auto;
+  max-width: 100%;
+}
+
+.preview-table-wrap table {
+  min-width: 650px;
+}
+
+.preview-table-wrap td {
+  white-space: pre-wrap;
+  vertical-align: top;
+}
+
+.sheet-tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.sheet-tabs button {
+  border: 1px solid #dce5e1;
+  background: #f7f9fb;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 10px;
+}
+
+.sheet-tabs button.active {
+  background: #246d55;
+  color: #fff;
+}
+
+.pptx-preview {
+  display: grid;
+  gap: 12px;
+}
+
+.pptx-preview article {
+  border: 1px solid #e7ecef;
+  border-radius: 9px;
+  padding: 14px;
+}
+
+.pptx-preview article b {
+  color: #39765f;
+  font-size: 11px;
+}
+
+.pptx-preview article p {
+  color: #344358;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+.preview-unavailable {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 25px;
+  text-align: center;
+  color: #748195;
+}
+
+.preview-unavailable b {
+  color: #26364a;
+}
+
 @media (max-width: 620px) {
   .field-preview {
     grid-template-columns: 1fr;
+  }
+
+  .document-modal-backdrop {
+    padding: 8px;
+  }
+
+  .document-modal {
+    max-height: calc(100vh - 16px);
+    padding: 16px;
+  }
+
+  .document-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .document-actions,
+  .document-modal-actions {
+    flex-direction: column;
+  }
+
+  .table-action,
+  .document-modal-actions button {
+    width: 100%;
+  }
+
+  .pdf-frame {
+    height: 65vh;
+    min-height: 420px;
   }
 
   .template-rules {

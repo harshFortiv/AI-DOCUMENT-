@@ -22,6 +22,12 @@ export class ApiError extends Error {
 async function request(path: string, options: RequestInit, token: string) {
   const headers = new Headers(options.headers || {});
   headers.set('Authorization', `Bearer ${token}`);
+  if (
+    typeof options.body === 'string'
+    && !headers.has('Content-Type')
+  ) {
+    headers.set('Content-Type', 'application/json');
+  }
   let response: Response;
   try {
     response = await fetch(`${API}/api${path}`, {
@@ -76,7 +82,7 @@ async function request(path: string, options: RequestInit, token: string) {
   return response;
 }
 
-export async function api(path: string, options: RequestInit = {}) {
+async function authenticatedRequest(path: string, options: RequestInit) {
   if (!supabase) {
     throw new Error('Supabase is unavailable. Check the frontend Supabase configuration.');
   }
@@ -100,27 +106,51 @@ export async function api(path: string, options: RequestInit = {}) {
     }
   }
 
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    const detail = typeof body.detail === 'string' ? body.detail : '';
-    if (detail.includes('Contractual deviation schema is not installed')) {
-      throw new ApiError(
-        'Contractual deviation schema is missing. '
-        + 'Apply supabase/migrations/006_contractual_deviations.sql '
-        + 'to the Supabase database, then reload the schema cache.',
-        response.status,
-      );
-    }
-    if (response.status === 401) {
-      throw new ApiError(detail || 'Authentication required.', response.status);
-    }
-    if (response.status === 404) {
-      throw new ApiError(detail || 'API endpoint not found.', response.status);
-    }
-    if (response.status >= 500) {
-      throw new ApiError(detail || 'The backend encountered an internal error.', response.status);
-    }
-    throw new ApiError(detail || 'Request failed.', response.status);
+  return response;
+}
+
+async function apiError(response: Response): Promise<ApiError> {
+  const body = await response.json().catch(() => ({}));
+  const detail = typeof body.detail === 'string' ? body.detail : '';
+  if (detail.includes('Contractual deviation schema is not installed')) {
+    return new ApiError(
+      'Contractual deviation schema is missing. '
+      + 'Apply supabase/migrations/006_contractual_deviations.sql '
+      + 'to the Supabase database, then reload the schema cache.',
+      response.status,
+    );
   }
+  if (response.status === 401) {
+    return new ApiError(detail || 'Authentication required.', response.status);
+  }
+  if (response.status === 404) {
+    return new ApiError(detail || 'API endpoint not found.', response.status);
+  }
+  if (response.status >= 500) {
+    return new ApiError(detail || 'The backend encountered an internal error.', response.status);
+  }
+  return new ApiError(detail || 'Request failed.', response.status);
+}
+
+export async function api(path: string, options: RequestInit = {}) {
+  const response = await authenticatedRequest(path, options);
+  if (!response.ok) throw await apiError(response);
   return response.json();
+}
+
+export async function apiBlob(path: string, options: RequestInit = {}) {
+  const response = await authenticatedRequest(path, options);
+  if (!response.ok) throw await apiError(response);
+
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const utf8Filename = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  const plainFilename = disposition.match(/filename="?([^";]+)"?/i)?.[1];
+  const filename = utf8Filename
+    ? decodeURIComponent(utf8Filename)
+    : plainFilename || 'document';
+
+  return {
+    blob: await response.blob(),
+    filename,
+  };
 }

@@ -31,7 +31,9 @@ PropertyDoc AI supports:
 - Supabase email/password authentication
 - Role-aware access for `admin`, `legal`, `documentation`, and `viewer`
 - Private document upload to Supabase Storage
-- PDF, DOCX, TXT, and CSV text extraction
+- PDF, DOCX, TXT, CSV, XLSX, and PPTX text extraction
+- Secure document preview, download, and confirmed deletion
+- Document approval and rejection with immutable review history
 - Optional OCR fallback for scanned PDFs
 - Deterministic document classification
 - Category-specific structured extraction
@@ -156,6 +158,15 @@ Persist findings, deviations and review task
 Human review and audit history
 ```
 
+The document register also provides secure in-app preview, original-file
+download, and confirmed deletion. Deletion removes document metadata,
+processing data, optional chunk/embedding records, and the private Storage
+object.
+
+Authorized `admin` and `legal` users can approve or reject pending documents.
+New uploads default to `Pending Review`; approved/rejected state and reviewer
+timestamps are persisted in PostgreSQL and appended to the approval history.
+
 ### Supported document categories
 
 - KYC documents
@@ -172,6 +183,8 @@ Human review and audit history
 - DOCX
 - TXT
 - CSV
+- XLSX
+- PPTX
 
 Scanned PDFs use PDFium rendering plus Tesseract OCR when direct text extraction returns no readable text.
 

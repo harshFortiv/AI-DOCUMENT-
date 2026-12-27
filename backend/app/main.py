@@ -18,6 +18,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 app.include_router(documents.router, prefix=settings.api_prefix)
 app.include_router(reviews.router, prefix=settings.api_prefix)

@@ -289,6 +289,7 @@ def test_real_pipeline_upload_uses_authenticated_owner(monkeypatch):
         if row.get("status") == "processing"
     )
     assert processing_row["owner_id"] == "authenticated-user"
+    assert processing_row["approval_status"] == "pending_review"
     assert result["document_type"] == "lease_agreement"
     assert result["classification_method"] == "keyword_rules"
     assert result["validation"]["overall_status"] == "FAILED"

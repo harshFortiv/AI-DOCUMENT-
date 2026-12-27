@@ -4,12 +4,33 @@ import logging
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, Request
+from fastapi import (
+    APIRouter,
+    Depends,
+    UploadFile,
+    File,
+    Form,
+    HTTPException,
+    Request,
+)
+from fastapi.responses import StreamingResponse
 
 from app.core.auth import current_user
+from app.core.auth import require_roles
 from app.core.config import settings
 from app.core.supabase import supabase
 from app.services.audit import log_event
+from app.services.document_management import (
+    content_disposition,
+    delete_document,
+    download_document,
+    get_document_for_user,
+    preview_document,
+)
+from app.services.document_approval import (
+    approve_document,
+    reject_document,
+)
 from app.services.extraction.errors import (
     CorruptedDocumentError,
     EmptyDocumentError,
@@ -21,10 +42,11 @@ from app.services.validation import (
     TemplateUnavailableError,
     load_active_template,
 )
+from app.schemas.document import DocumentRejection
 
 
 router = APIRouter(prefix="/documents", tags=["documents"])
-ALLOWED = {".pdf", ".docx", ".txt", ".csv"}
+ALLOWED = {".pdf", ".docx", ".txt", ".csv", ".xlsx", ".pptx"}
 logger = logging.getLogger("propertydoc.upload")
 if not logger.handlers:
     handler = logging.StreamHandler()
@@ -146,7 +168,7 @@ async def upload_document(
     if extension not in ALLOWED:
         raise HTTPException(
             status_code=400,
-            detail="Supported formats: PDF, DOCX, TXT, CSV",
+            detail="Supported formats: PDF, DOCX, TXT, CSV, XLSX, PPTX",
         )
 
     content = await file.read()
@@ -185,6 +207,7 @@ async def upload_document(
         "document_type": "other",
         "classification_confidence": 0,
         "status": "processing",
+        "approval_status": "pending_review",
     }
 
     try:
@@ -402,6 +425,11 @@ def list_documents(user=Depends(current_user)):
         "validation_status",
         "validation_summary",
         "template_version",
+        "approval_status",
+        "approved_by",
+        "approved_at",
+        "rejection_reason",
+        "reviewed_at",
     ]
     selected_columns.extend(
         column
@@ -421,18 +449,19 @@ def list_documents(user=Depends(current_user)):
 
 @router.get("/{document_id}")
 def get_document(document_id: str, user=Depends(current_user)):
-    document = (
-        supabase.table("documents")
-        .select("*")
-        .eq("id", document_id)
-        .maybe_single()
-        .execute()
-        .data
+    document = get_document_for_user(supabase, document_id, user)
+    document_metadata = {
+        key: value
+        for key, value in document.items()
+        if key not in {"storage_path", "extracted_text"}
+    }
+    document_metadata["extraction_status"] = (
+        "completed"
+        if document.get("extracted_text")
+        else "failed"
+        if document.get("processing_error")
+        else "pending"
     )
-    if not document:
-        raise HTTPException(status_code=404, detail="Document not found")
-    if user["role"] == "viewer" and document["owner_id"] != user["id"]:
-        raise HTTPException(status_code=403, detail="Not allowed")
 
     fields = (
         supabase.table("document_fields")
@@ -454,7 +483,63 @@ def get_document(document_id: str, user=Depends(current_user)):
         or []
     )
     return {
-        "document": document,
+        "document": document_metadata,
         "fields": fields,
         "findings": findings,
     }
+
+
+@router.get("/{document_id}/preview")
+def preview(document_id: str, user=Depends(current_user)):
+    return preview_document(supabase, document_id, user)
+
+
+@router.get("/{document_id}/download")
+def download(document_id: str, user=Depends(current_user)):
+    result = download_document(supabase, document_id, user)
+    headers = {
+        "Content-Disposition": content_disposition(
+            result.filename,
+            "attachment",
+        )
+    }
+    return StreamingResponse(
+        iter([result.content]),
+        media_type=result.mime_type,
+        headers=headers,
+    )
+
+
+@router.delete("/{document_id}")
+def remove(document_id: str, user=Depends(current_user)):
+    result = delete_document(supabase, document_id, user)
+    log_event(
+        user["id"],
+        "document_deleted",
+        "document",
+        document_id,
+        {"filename": result.get("filename")},
+    )
+    return result
+
+
+@router.patch("/{document_id}/approve")
+def approve(
+    document_id: str,
+    user=Depends(require_roles("admin", "legal")),
+):
+    return approve_document(supabase, document_id, user)
+
+
+@router.patch("/{document_id}/reject")
+def reject(
+    document_id: str,
+    payload: DocumentRejection,
+    user=Depends(require_roles("admin", "legal")),
+):
+    return reject_document(
+        supabase,
+        document_id,
+        payload.reason,
+        user,
+    )
